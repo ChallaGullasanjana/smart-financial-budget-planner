@@ -58,16 +58,37 @@ function drawCategorySegmentedChart(summary) {
         return;
     }
 
-    const shortLabels = {
-        Food: "Food",
-        Housing: "Housing",
-        Utilities: "Util.",
-        Transport: "Transp.",
-        Healthcare: "Health",
-        Education: "Edu.",
-        Personal: "Person.",
-        Miscellaneous: "Misc."
-    };
+    const compact = w < 440;
+    const shortLabels = compact
+        ? {
+              Food: "Food",
+              Housing: "Hous",
+              Utilities: "Util",
+              Transport: "Tran",
+              Healthcare: "Hlth",
+              Education: "Edu",
+              Personal: "Pers",
+              Miscellaneous: "Misc"
+          }
+        : {
+              Food: "Food",
+              Housing: "Housing",
+              Utilities: "Util.",
+              Transport: "Transp.",
+              Healthcare: "Health",
+              Education: "Edu.",
+              Personal: "Person.",
+              Miscellaneous: "Misc."
+          };
+
+    function formatShortAmt(val) {
+        if (!compact) return Math.round(val).toLocaleString("en-IN");
+        if (val >= 1000) {
+            const k = val / 1000;
+            return (k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)) + "k";
+        }
+        return Math.round(val).toString();
+    }
 
     let maxVal = 1000;
     for (const r of rows) {
@@ -75,12 +96,12 @@ function drawCategorySegmentedChart(summary) {
         if (r.spent > maxVal) maxVal = r.spent;
     }
 
-    const padX = 8;
+    const padX = compact ? 4 : 8;
     const topSpace = 24;
     const bottomSpace = 26;
     const plotH = h - topSpace - bottomSpace;
     const colW = (w - padX * 2) / rows.length;
-    const barW = Math.min(48, Math.max(20, colW - 14));
+    const barW = Math.min(48, Math.max(16, colW - (compact ? 10 : 14)));
 
     rows.forEach((r, idx) => {
         const cx = padX + colW * idx + colW / 2;
@@ -117,14 +138,14 @@ function drawCategorySegmentedChart(summary) {
         const topBarH = Math.max(capH, totalSpentH);
         const labelY = Math.max(14, topSpace + plotH - topBarH - 6);
         ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-        ctx.font = "500 11px DM Sans, system-ui, sans-serif";
+        ctx.font = (compact ? "500 9.5px" : "500 11px") + " DM Sans, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.fillText(Math.round(r.spent).toLocaleString("en-IN"), cx, labelY);
+        ctx.fillText(formatShortAmt(r.spent), cx, labelY);
 
         // Category label cleanly underneath each bar
         ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-        ctx.font = "500 11px DM Sans, system-ui, sans-serif";
+        ctx.font = (compact ? "500 9.5px" : "500 11px") + " DM Sans, system-ui, sans-serif";
         ctx.textBaseline = "top";
         ctx.fillText(shortLabels[r.category] || r.category, cx, topSpace + plotH + 7);
     });

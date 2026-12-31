@@ -48,17 +48,23 @@ a {
     margin: 0 auto;
     padding: 22px 24px 36px;
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 220px minmax(0, 1fr);
     gap: 24px;
     min-height: 100vh;
 }
 
 /* Left Sidebar (blends seamlessly on #DBDADB) */
 .sidebar {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: 6px 4px;
+}
+
+.sidebar > div {
+    min-width: 0;
+    width: 100%;
 }
 
 .brand-block {
@@ -167,12 +173,13 @@ a {
 /* Top Floating Pill Bar */
 .top-pill-bar {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 14px;
     align-items: center;
 }
 
 .search-pill {
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -192,6 +199,7 @@ a {
 }
 
 .search-pill input {
+    min-width: 0;
     border: none;
     background: transparent;
     width: 100%;
@@ -306,11 +314,12 @@ a {
 /* Asymmetric Hero Cards (2:1 split matching Dribbble shot) */
 .hero-grid {
     display: grid;
-    grid-template-columns: 1.75fr 1fr;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
     gap: 16px;
 }
 
 .hero-card {
+    min-width: 0;
     border-radius: 24px;
     padding: 22px 24px 18px;
     color: #FFFFFF;
@@ -433,11 +442,12 @@ a {
 /* Secondary Summary Strip */
 .mini-metrics {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
 }
 
 .mini-card {
+    min-width: 0;
     background-color: var(--surface-soft);
     border-radius: 20px;
     padding: 15px 18px;
@@ -465,6 +475,7 @@ a {
 
 /* Surface Cards & Tables (Matching Orders card) */
 .surface-card {
+    min-width: 0;
     background-color: var(--surface-soft);
     border-radius: 24px;
     padding: 22px 24px;
@@ -669,7 +680,7 @@ table.fleet-table tbody tr td:last-child {
 /* Two-Column Panels */
 .two-col {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -841,51 +852,139 @@ select.field-input:focus {
 /* Mobile & Tablet Responsiveness */
 @media (max-width: 980px) {
     .app-shell {
-        grid-template-columns: 1fr;
-        padding: 14px 14px 28px;
-        gap: 14px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding: 12px 12px 28px;
+        gap: 12px;
     }
     .sidebar {
+        width: 100%;
+        min-width: 0;
         background-color: var(--surface-soft);
         border-radius: 20px;
         padding: 12px 14px;
+        gap: 10px;
+    }
+    .main-area {
+        width: 100%;
+        min-width: 0;
     }
     .brand-block {
-        padding: 2px 4px 10px;
+        padding: 2px 2px 4px;
     }
     .side-nav {
+        display: flex;
         flex-direction: row;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
         gap: 6px;
+        padding-bottom: 2px;
+    }
+    .side-nav::-webkit-scrollbar {
+        display: none;
+    }
+    .nav-item {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 8px 12px;
+        font-size: 13px;
     }
     .sidebar-bottom {
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
-        padding-top: 10px;
+        justify-content: space-between;
+        padding-top: 8px;
         border-top: 1px solid var(--hairline);
-        margin-top: 10px;
+        gap: 6px;
     }
     .sidebar-meta {
-        padding: 4px 6px;
+        padding: 2px 4px;
+        font-size: 10.5px;
     }
     .hero-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .mini-metrics {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .two-col {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 600px) {
     .top-pill-bar {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+    .profile-pill {
+        width: 100%;
+        min-width: 0;
+        justify-content: space-between;
+    }
+    .hero-card {
+        padding: 18px 14px 14px;
+        border-radius: 20px;
+    }
+    .kpi-value {
+        font-size: 25px;
+    }
+    .surface-card {
+        padding: 16px 14px;
+        border-radius: 20px;
+    }
+    .surface-title {
+        font-size: 18px;
+    }
+    .seg-tabs {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .seg-tab {
+        padding: 6px 10px;
+        font-size: 12px;
+        flex: 1 1 auto;
+        text-align: center;
+    }
+    .alerts-pill-strip {
+        padding: 12px 14px;
+    }
+    .alert-badge-pill {
+        white-space: normal;
+        border-radius: 14px;
+        line-height: 1.35;
+        max-width: 100%;
     }
     .mini-metrics {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .mini-card {
+        padding: 12px 13px;
+        border-radius: 16px;
+    }
+    .mini-card-val {
+        font-size: 16.5px;
+    }
+    .table-scroll {
+        width: 100%;
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    input[type="password"],
+    select.field-input,
+    .search-pill input {
+        font-size: 16px;
     }
 }
 

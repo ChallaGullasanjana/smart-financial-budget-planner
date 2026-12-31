@@ -19,6 +19,7 @@ Developed for the VTU Bachelor of Engineering (CS&E) project at **Jain Institute
 - `templates/` - Minimalist HTML templates (`base.html`, `dashboard.html`, `transactions.html`, `budgets.html`, `literacy.html`, `about.html`, `auth.html`)
 - `static/` - `style.css` and `app.js` (Canvas charts, live filtering, and 50/30/20 calculator)
 - `test_app.py` - Automated `unittest` suite covering core logic and web routes
+- `vercel.json` - Vercel Fluid Compute Python/Flask configuration
 - `render.yaml` / `Procfile` - Render deployment configuration
 
 ## Local Setup
@@ -35,6 +36,12 @@ To run the automated tests:
 ```bash
 python -m unittest test_app -v
 ```
+
+## Deploy on Vercel
+
+1. Push this repository to GitHub (`https://github.com/ChallaGullasanjana/smart-financial-budget-planner`).
+2. On [Vercel](https://vercel.com/new), import `ChallaGullasanjana/smart-financial-budget-planner`.
+3. Vercel automatically detects `app.py` (Flask) and `requirements.txt`, enables Fluid Compute via `vercel.json`, and serves the live app. When running on Vercel (`VERCEL=1`), SQLite writes cleanly to `/tmp/budget_planner.db` and seeds the sample household data automatically.
 
 ## Deploy on Render
 

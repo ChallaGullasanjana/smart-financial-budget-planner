@@ -1,5 +1,6 @@
 """Automated unit and Flask integration tests for Smart Financial Budget Planner."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -137,6 +138,24 @@ class TestFlaskWebRoutes(unittest.TestCase):
             data={"q1": "20%", "q2": "Monthly house rent and electricity bill"},
         )
         self.assertIn("Quiz Score: 2 / 5", quiz.get_data(as_text=True))
+
+    def test_11_vercel_uses_writable_temp_db(self) -> None:
+        prev_vercel = os.environ.get("VERCEL")
+        prev_db_env = os.environ.pop("DATABASE_PATH", None)
+        os.environ["VERCEL"] = "1"
+        try:
+            vercel_app = create_app()
+            expected_path = Path(tempfile.gettempdir()) / "budget_planner.db"
+            self.assertEqual(Path(vercel_app.config["DATABASE_PATH"]), expected_path)
+            resp = vercel_app.test_client().get("/health")
+            self.assertEqual(resp.status_code, 200)
+        finally:
+            if prev_vercel is None:
+                os.environ.pop("VERCEL", None)
+            else:
+                os.environ["VERCEL"] = prev_vercel
+            if prev_db_env is not None:
+                os.environ["DATABASE_PATH"] = prev_db_env
 
 
 if __name__ == "__main__":

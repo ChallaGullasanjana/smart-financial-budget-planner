@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -105,9 +106,12 @@ def create_app(db_path: str | Path | None = None) -> Flask:
     app = Flask(__name__)
     app.secret_key = os.environ.get("SECRET_KEY", "jit-davangere-budget-planner-dev")
 
-    resolved_db = Path(
-        db_path or os.environ.get("DATABASE_PATH") or (BASE_DIR / "budget_planner.db")
+    default_db = (
+        Path(tempfile.gettempdir()) / "budget_planner.db"
+        if os.environ.get("VERCEL")
+        else (BASE_DIR / "budget_planner.db")
     )
+    resolved_db = Path(db_path or os.environ.get("DATABASE_PATH") or default_db)
     app.config["DATABASE_PATH"] = str(resolved_db)
 
     # Ensure database schema and demo dataset exist at startup.

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Project Info | Smart Financial Budget Planner{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2>Project Documentation &amp; System Architecture</h2>
+        <p>Academic overview matching the VTU project report and presentation.</p>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="panel">
+        <h3>Abstract &amp; Problem Statement</h3>
+        <p>
+            Many individuals, students, and households track daily spending through memory, loose receipts,
+            or unstructured phone notes. Without systematic categorization and validation, small recurring
+            purchases accumulate and overspending is noticed only after the month-end balance is depleted.
+        </p>
+        <p>
+            <strong>Smart Financial Literacy and Budget Planner for Public</strong> solves this by combining
+            dated income tracking, eight-category expense logging, monthly budget limits, proactive alert
+            thresholds, savings goal tracking, CSV report export, and financial literacy education in one
+            clean web application.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h3>Objectives</h3>
+        <ul style="margin:0; padding-left:18px;">
+            <li>Record regular and additional income with strict date and amount validation.</li>
+            <li>Organize expenses across 8 standard categories: Food, Housing, Utilities, Transport, Healthcare, Education, Personal, and Miscellaneous.</li>
+            <li>Configure monthly spending caps (YYYY-MM) via SQLite upsert logic.</li>
+            <li>Compute Total Income, Planned Budget, Actual Expenses, Remaining Balance, and Savings Rate automatically.</li>
+            <li>Raise automated alerts: WITHIN BUDGET, NEAR LIMIT (&ge; 85%), AT LIMIT, and OVER BUDGET.</li>
+            <li>Educate public users using RBI/NCFE concepts, 50/30/20 allocation, and an interactive quiz.</li>
+        </ul>
+    </div>
+</div>
+
+<div class="section-block">
+    <h3 class="section-title">3-Tier Architecture &amp; Technology Stack</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Layer</th>
+                <th>Technology</th>
+                <th>Responsibility</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Presentation Layer</td>
+                <td>HTML5, CSS3, Vanilla JavaScript, Canvas 2D</td>
+                <td>Minimalist black-and-white forms, monthly ledger tables, monochrome charts, 50/30/20 calculator, and quiz UI.</td>
+            </tr>
+            <tr>
+                <td>Application Layer</td>
+                <td>Python 3 + Flask + BudgetPlannerService</td>
+                <td>Input validation (<code>BudgetValidationError</code>), threshold calculation, authentication, and CSV generation.</td>
+            </tr>
+            <tr>
+                <td>Database Layer</td>
+                <td>SQLite 3 (<code>budget_planner.db</code>)</td>
+                <td>Relational persistence across <code>users</code>, <code>incomes</code>, <code>expenses</code>, <code>budgets</code>, and <code>savings_goals</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="section-block">
+    <h3 class="section-title">Relational Database Schema</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Table</th>
+                <th>Columns &amp; Data Types</th>
+                <th>Constraints</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>users</code></td>
+                <td>id (INT), username (TEXT), full_name (TEXT), password_hash (TEXT), created_at (TEXT)</td>
+                <td>PK AUTOINCREMENT; UNIQUE(username)</td>
+            </tr>
+            <tr>
+                <td><code>incomes</code></td>
+                <td>id (INT), user_id (INT), source (TEXT), amount (REAL), entry_date (TEXT), month (TEXT)</td>
+                <td>PK AUTOINCREMENT; CHECK(amount &gt; 0)</td>
+            </tr>
+            <tr>
+                <td><code>expenses</code></td>
+                <td>id (INT), user_id (INT), category (TEXT), description (TEXT), amount (REAL), entry_date (TEXT), month (TEXT)</td>
+                <td>PK AUTOINCREMENT; CHECK(amount &gt; 0)</td>
+            </tr>
+            <tr>
+                <td><code>budgets</code></td>
+                <td>id (INT), user_id (INT), month (TEXT), category (TEXT), limit_amount (REAL)</td>
+                <td>PK AUTOINCREMENT; CHECK(limit_amount &gt; 0); UNIQUE(user_id, month, category)</td>
+            </tr>
+            <tr>
+                <td><code>savings_goals</code></td>
+                <td>id (INT), user_id (INT), title (TEXT), target_amount (REAL), saved_amount (REAL), target_date (TEXT)</td>
+                <td>PK AUTOINCREMENT; CHECK(target_amount &gt; 0); CHECK(saved_amount &gt;= 0)</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="panel">
+    <h3>Academic Details</h3>
+    <p style="margin:0;">
+        <strong>Institution:</strong> Department of Computer Science &amp; Engineering, Jain Institute of Technology, Davangere<br>
+        <strong>University:</strong> Visvesvaraya Technological University (VTU), Belagavi<br>
+        <strong>Source Repository:</strong> <a href="https://github.com/ChallaGullasanjana" target="_blank" rel="noopener">https://github.com/ChallaGullasanjana</a>
+    </p>
+</div>
+{% endblock %}

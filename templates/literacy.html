@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Financial Literacy &amp; Quiz | Smart Financial Budget Planner{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2>Financial Literacy &amp; Budgeting Guide</h2>
+        <p>Practical public money-management guidelines inspired by RBI and NCFE frameworks.</p>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="panel">
+        <h3>50 / 30 / 20 Monthly Allocation Calculator</h3>
+        <p class="muted">Enter a monthly income to preview the NCFE recommended split.</p>
+        <div class="form-row">
+            <label for="calc-income">Monthly Take-Home Income (Rs.)</label>
+            <input id="calc-income" type="number" step="100" value="52500">
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Bucket</th>
+                    <th>Share</th>
+                    <th class="num">Suggested Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Essential Needs (Food, Housing, Utilities, Transport, Healthcare)</td>
+                    <td>50%</td>
+                    <td class="num" id="calc-needs">Rs. 26250.00</td>
+                </tr>
+                <tr>
+                    <td>Personal &amp; Education (Education, Personal, Miscellaneous)</td>
+                    <td>30%</td>
+                    <td class="num" id="calc-wants">Rs. 15750.00</td>
+                </tr>
+                <tr>
+                    <td>Savings &amp; Emergency Reserve</td>
+                    <td>20%</td>
+                    <td class="num" id="calc-savings">Rs. 10500.00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <h3>Core Budgeting Principles</h3>
+        {% for tip in tips %}
+            <div class="tip-card">
+                <h4>{{ tip.title }}</h4>
+                <p>{{ tip.summary }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="section-block">
+    <h3 class="section-title">Interactive Financial Literacy Quiz</h3>
+
+    {% if quiz_result %}
+    <div class="alert-strip">
+        <strong>Quiz Score: {{ quiz_result.score }} / {{ quiz_result.total }}</strong>
+        <p style="margin:4px 0 0 0;">Review the explanations below for each question.</p>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('literacy') }}">
+        {% for q in questions %}
+        <div class="quiz-question">
+            <p>{{ loop.index }}. {{ q.question }}</p>
+            {% for opt in q.options %}
+                <label class="quiz-option">
+                    <input
+                        type="radio"
+                        name="{{ q.id }}"
+                        value="{{ opt }}"
+                        {% if selected_answers.get(q.id) == opt %}checked{% endif %}
+                    >
+                    <span>{{ opt }}</span>
+                </label>
+            {% endfor %}
+
+            {% if quiz_result %}
+                {% set detail = quiz_result.details[loop.index0] %}
+                <div style="margin-top:8px; padding-top:8px; border-top:1px solid #e0e0e0; font-size:13px;">
+                    {% if detail.is_correct %}
+                        <strong>[CORRECT]</strong>
+                    {% else %}
+                        <strong>[INCORRECT]</strong> Correct answer: <strong>{{ detail.answer }}</strong>.
+                    {% endif %}
+                    {{ detail.explanation }}
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn">Submit Quiz</button>
+    </form>
+</div>
+{% endblock %}

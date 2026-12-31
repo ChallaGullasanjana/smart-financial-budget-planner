@@ -2,26 +2,28 @@
 {% block title %}Budgets &amp; Savings Goals | Smart Financial Budget Planner{% endblock %}
 
 {% block content %}
-<div class="page-head">
-    <div>
-        <h2>Monthly Category Budgets &amp; Savings Goals</h2>
-        <p>Configure spending caps per billing month (YYYY-MM) and track long-term savings targets.</p>
-    </div>
-    <div class="toolbar">
+<section class="surface-card">
+    <div class="surface-head" style="margin-bottom:0;">
+        <div>
+            <h2 class="surface-title">Monthly Category Budgets &amp; Savings Goals</h2>
+            <p class="surface-sub">Configure spending caps per billing month (YYYY-MM) and track long-term savings targets.</p>
+        </div>
         <form method="get" action="{{ url_for('budgets') }}" class="inline-form">
             <label for="budget-month" style="margin:0;">Month:</label>
-            <select id="budget-month" name="month" class="inline-select" onchange="this.form.submit()">
+            <select id="budget-month" name="month" class="field-input" style="width:auto; padding:8px 14px; border-radius:9999px;" onchange="this.form.submit()">
                 {% for m in months %}
                     <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m }}</option>
                 {% endfor %}
             </select>
         </form>
     </div>
-</div>
+</section>
 
-<div class="two-col">
-    <div class="panel">
-        <h3>Set or Update Category Budget</h3>
+<section class="two-col">
+    <div class="surface-card">
+        <div class="surface-head" style="margin-bottom:14px;">
+            <h3 class="surface-title" style="font-size:18px;">Set or Update Category Budget</h3>
+        </div>
         <form method="post" action="{{ url_for('set_budget') }}">
             <div class="form-row">
                 <label for="b-month">Billing Month (YYYY-MM)</label>
@@ -29,7 +31,7 @@
             </div>
             <div class="form-row">
                 <label for="b-cat">Category</label>
-                <select id="b-cat" name="category" required>
+                <select id="b-cat" name="category" class="field-input" required>
                     {% for cat in categories %}
                         <option value="{{ cat }}">{{ cat }}</option>
                     {% endfor %}
@@ -39,12 +41,14 @@
                 <label for="b-limit">Monthly Limit (Rs.)</label>
                 <input id="b-limit" name="limit_amount" type="number" step="0.01" placeholder="e.g. 8500" required>
             </div>
-            <button type="submit" class="btn">Save Budget Limit</button>
+            <button type="submit" class="btn btn-accent">Save Budget Limit</button>
         </form>
     </div>
 
-    <div class="panel">
-        <h3>Add Savings Goal</h3>
+    <div class="surface-card">
+        <div class="surface-head" style="margin-bottom:14px;">
+            <h3 class="surface-title" style="font-size:18px;">Add Savings Goal</h3>
+        </div>
         <form method="post" action="{{ url_for('add_goal') }}">
             <div class="form-row">
                 <label for="g-title">Goal Title</label>
@@ -65,95 +69,103 @@
             <button type="submit" class="btn">Create Savings Goal</button>
         </form>
     </div>
-</div>
+</section>
 
-<div class="section-block">
-    <h3 class="section-title">Category Limits for {{ selected_month }}</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Category</th>
-                <th class="num">Configured Limit (Rs.)</th>
-                <th class="num">Actual Spent (Rs.)</th>
-                <th class="no-print">Quick Update</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% set spent_lookup = {} %}
-            {% for row in summary.categories %}
-                {% set _ = spent_lookup.update({row.category: row.spent}) %}
-            {% endfor %}
-            {% for cat in categories %}
-            <tr>
-                <td>{{ cat }}</td>
-                <td class="num">
-                    {% if cat in budget_map %}
-                        {{ "%.2f"|format(budget_map[cat]) }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
-                <td class="num">{{ "%.2f"|format(spent_lookup.get(cat, 0.0)) }}</td>
-                <td class="no-print">
-                    <form method="post" action="{{ url_for('set_budget') }}" class="inline-form">
-                        <input type="hidden" name="month" value="{{ selected_month }}">
-                        <input type="hidden" name="category" value="{{ cat }}">
-                        <input type="number" name="limit_amount" step="0.01" value="{{ budget_map.get(cat, '') }}" placeholder="Limit" style="width:110px; padding:4px 6px;" required>
-                        <button type="submit" class="btn btn-outline btn-small">Update</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+<section class="surface-card">
+    <div class="surface-head">
+        <h3 class="surface-title" style="font-size:18px;">Category Limits for {{ selected_month }}</h3>
+    </div>
+    <div class="table-scroll">
+        <table class="fleet-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th class="num">Configured Limit (Rs.)</th>
+                    <th class="num">Actual Spent (Rs.)</th>
+                    <th class="no-print" style="text-align:right;">Quick Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set spent_lookup = {} %}
+                {% for row in summary.categories %}
+                    {% set _ = spent_lookup.update({row.category: row.spent}) %}
+                {% endfor %}
+                {% for cat in categories %}
+                <tr>
+                    <td class="row-title">{{ cat }}</td>
+                    <td class="num tabular">
+                        {% if cat in budget_map %}
+                            {{ "%.2f"|format(budget_map[cat]) }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td class="num tabular">{{ "%.2f"|format(spent_lookup.get(cat, 0.0)) }}</td>
+                    <td class="no-print" style="text-align:right;">
+                        <form method="post" action="{{ url_for('set_budget') }}" class="inline-form">
+                            <input type="hidden" name="month" value="{{ selected_month }}">
+                            <input type="hidden" name="category" value="{{ cat }}">
+                            <input type="number" name="limit_amount" step="0.01" value="{{ budget_map.get(cat, '') }}" placeholder="Limit" style="width:110px; padding:6px 10px; border-radius:9999px;" required>
+                            <button type="submit" class="btn btn-soft btn-small">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 
-<div class="section-block">
-    <h3 class="section-title">Personal Savings Goals</h3>
+<section class="surface-card">
+    <div class="surface-head">
+        <h3 class="surface-title" style="font-size:18px;">Personal Savings Goals</h3>
+    </div>
     {% if goals %}
-    <table>
-        <thead>
-            <tr>
-                <th>Goal</th>
-                <th class="num">Saved (Rs.)</th>
-                <th class="num">Target (Rs.)</th>
-                <th>Progress</th>
-                <th class="no-print">Add Savings</th>
-                <th class="no-print">Remove</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for goal in goals %}
-            <tr>
-                <td>
-                    <strong>{{ goal.title }}</strong>
-                    {% if goal.target_date %}<div class="muted">Target: {{ goal.target_date }}</div>{% endif %}
-                </td>
-                <td class="num">{{ "%.2f"|format(goal.saved_amount) }}</td>
-                <td class="num">{{ "%.2f"|format(goal.target_amount) }}</td>
-                <td style="min-width:150px;">
-                    <div class="progress-track">
-                        <div class="progress-fill" style="width: {{ goal.progress_pct }}%;"></div>
-                    </div>
-                    <span class="muted">{{ "%.1f"|format(goal.progress_pct) }}%</span>
-                </td>
-                <td class="no-print">
-                    <form method="post" action="{{ url_for('contribute_goal', goal_id=goal.id) }}" class="inline-form">
-                        <input type="number" name="amount" step="0.01" placeholder="Rs." style="width:90px; padding:4px 6px;" required>
-                        <button type="submit" class="btn btn-outline btn-small">+ Add</button>
-                    </form>
-                </td>
-                <td class="no-print">
-                    <form method="post" action="{{ url_for('delete_goal', goal_id=goal.id) }}" class="inline-form">
-                        <button type="submit" class="btn btn-outline btn-small">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-scroll">
+        <table class="fleet-table">
+            <thead>
+                <tr>
+                    <th>Goal</th>
+                    <th class="num">Saved (Rs.)</th>
+                    <th class="num">Target (Rs.)</th>
+                    <th>Progress</th>
+                    <th class="no-print">Add Savings</th>
+                    <th class="no-print" style="text-align:right;">Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for goal in goals %}
+                <tr>
+                    <td>
+                        <div class="row-title">{{ goal.title }}</div>
+                        {% if goal.target_date %}<div class="row-sub">Target: {{ goal.target_date }}</div>{% endif %}
+                    </td>
+                    <td class="num tabular">{{ "%.2f"|format(goal.saved_amount) }}</td>
+                    <td class="num tabular">{{ "%.2f"|format(goal.target_amount) }}</td>
+                    <td style="min-width:150px;">
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ goal.progress_pct }}%;"></div>
+                        </div>
+                        <span class="row-sub tabular">{{ "%.1f"|format(goal.progress_pct) }}%</span>
+                    </td>
+                    <td class="no-print">
+                        <form method="post" action="{{ url_for('contribute_goal', goal_id=goal.id) }}" class="inline-form">
+                            <input type="number" name="amount" step="0.01" placeholder="Rs." style="width:92px; padding:6px 10px; border-radius:9999px;" required>
+                            <button type="submit" class="btn btn-soft btn-small">+ Add</button>
+                        </form>
+                    </td>
+                    <td class="no-print" style="text-align:right;">
+                        <form method="post" action="{{ url_for('delete_goal', goal_id=goal.id) }}" class="inline-form">
+                            <button type="submit" class="btn btn-soft btn-small">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
         <p class="muted">No savings goals created yet. Use the form above to add one.</p>
     {% endif %}
-</div>
+</section>
 {% endblock %}

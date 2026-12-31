@@ -2,49 +2,51 @@
 {% block title %}{% if mode == 'register' %}Register{% else %}Sign In{% endif %} | Smart Financial Budget Planner{% endblock %}
 
 {% block content %}
-<div class="auth-box">
-    {% if mode == 'register' %}
-        <h2 style="margin-top:0;">Create Personal Account</h2>
-        <p class="muted">Register to maintain your own private income, expense, and budget ledger.</p>
-        <form method="post" action="{{ url_for('register') }}">
-            <div class="form-row">
-                <label for="reg-name">Full Name</label>
-                <input id="reg-name" name="full_name" type="text" placeholder="e.g. Sanjana" required>
+<div class="auth-wrap">
+    <section class="surface-card">
+        {% if mode == 'register' %}
+            <h2 class="surface-title" style="margin-bottom:4px;">Create Personal Account</h2>
+            <p class="surface-sub" style="margin-bottom:18px;">Register to maintain your own private income, expense, and budget ledger.</p>
+            <form method="post" action="{{ url_for('register') }}">
+                <div class="form-row">
+                    <label for="reg-name">Full Name</label>
+                    <input id="reg-name" name="full_name" type="text" placeholder="e.g. Sanjana" required>
+                </div>
+                <div class="form-row">
+                    <label for="reg-user">Username</label>
+                    <input id="reg-user" name="username" type="text" placeholder="At least 3 characters, no spaces" required>
+                </div>
+                <div class="form-row">
+                    <label for="reg-pass">Password</label>
+                    <input id="reg-pass" name="password" type="password" placeholder="At least 4 characters" required>
+                </div>
+                <button type="submit" class="btn btn-accent" style="width:100%; margin-top:4px;">Register</button>
+            </form>
+            <p class="muted" style="margin:14px 0 0 0;">
+                Already have an account? <a href="{{ url_for('login') }}" style="text-decoration:underline;">Sign in here</a>.
+            </p>
+        {% else %}
+            <h2 class="surface-title" style="margin-bottom:4px;">Sign In</h2>
+            <p class="surface-sub" style="margin-bottom:18px;">Access your saved household budget records, or use the public demo account.</p>
+            <form method="post" action="{{ url_for('login') }}">
+                <div class="form-row">
+                    <label for="log-user">Username</label>
+                    <input id="log-user" name="username" type="text" placeholder="Username" required>
+                </div>
+                <div class="form-row">
+                    <label for="log-pass">Password</label>
+                    <input id="log-pass" name="password" type="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-accent" style="width:100%; margin-top:4px;">Sign In</button>
+            </form>
+            <div class="code-chip" style="margin-top:14px;">
+                Demo credentials: <strong>demo</strong> / <strong>demo123</strong>
             </div>
-            <div class="form-row">
-                <label for="reg-user">Username</label>
-                <input id="reg-user" name="username" type="text" placeholder="At least 3 characters, no spaces" required>
-            </div>
-            <div class="form-row">
-                <label for="reg-pass">Password</label>
-                <input id="reg-pass" name="password" type="password" placeholder="At least 4 characters" required>
-            </div>
-            <button type="submit" class="btn" style="width:100%;">Register</button>
-        </form>
-        <p class="muted" style="margin-top:14px;">
-            Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>.
-        </p>
-    {% else %}
-        <h2 style="margin-top:0;">Sign In</h2>
-        <p class="muted">Access your saved household budget records, or use the public demo account.</p>
-        <form method="post" action="{{ url_for('login') }}">
-            <div class="form-row">
-                <label for="log-user">Username</label>
-                <input id="log-user" name="username" type="text" placeholder="Username" required>
-            </div>
-            <div class="form-row">
-                <label for="log-pass">Password</label>
-                <input id="log-pass" name="password" type="password" placeholder="Password" required>
-            </div>
-            <button type="submit" class="btn" style="width:100%;">Sign In</button>
-        </form>
-        <div class="code-block" style="margin-top:14px;">
-            Demo credentials: <strong>demo</strong> / <strong>demo123</strong>
-        </div>
-        <p class="muted" style="margin-top:12px;">
-            New user? <a href="{{ url_for('register') }}">Create an account</a> &middot;
-            <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
-        </p>
-    {% endif %}
+            <p class="muted" style="margin:12px 0 0 0;">
+                New user? <a href="{{ url_for('register') }}" style="text-decoration:underline;">Create an account</a> &middot;
+                <a href="{{ url_for('dashboard') }}" style="text-decoration:underline;">Back to Dashboard</a>
+            </p>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

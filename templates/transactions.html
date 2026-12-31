@@ -2,15 +2,15 @@
 {% block title %}Income &amp; Expenses | Smart Financial Budget Planner{% endblock %}
 
 {% block content %}
-<div class="page-head">
-    <div>
-        <h2>Income &amp; Expense Ledger</h2>
-        <p>Record dated household incomes and categorized expenses across the eight standard categories.</p>
-    </div>
-    <div class="toolbar">
+<section class="surface-card">
+    <div class="surface-head" style="margin-bottom:0;">
+        <div>
+            <h2 class="surface-title">Income &amp; Expense Ledger</h2>
+            <p class="surface-sub">Record dated household incomes and categorized expenses across the eight standard categories.</p>
+        </div>
         <form method="get" action="{{ url_for('transactions') }}" class="inline-form">
-            <label for="filter-month" style="margin:0;">Filter Month:</label>
-            <select id="filter-month" name="month" class="inline-select" onchange="this.form.submit()">
+            <label for="filter-month" style="margin:0;">Month:</label>
+            <select id="filter-month" name="month" class="field-input" style="width:auto; padding:8px 14px; border-radius:9999px;" onchange="this.form.submit()">
                 <option value="">All Months</option>
                 {% for m in months %}
                     <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m }}</option>
@@ -18,11 +18,13 @@
             </select>
         </form>
     </div>
-</div>
+</section>
 
-<div class="two-col">
-    <div class="panel">
-        <h3>Add Income</h3>
+<section class="two-col">
+    <div class="surface-card">
+        <div class="surface-head" style="margin-bottom:14px;">
+            <h3 class="surface-title" style="font-size:18px;">Add Income</h3>
+        </div>
         <form method="post" action="{{ url_for('add_income') }}">
             <div class="form-row">
                 <label for="inc-source">Income Source</label>
@@ -36,16 +38,18 @@
                 <label for="inc-date">Entry Date (YYYY-MM-DD)</label>
                 <input id="inc-date" name="entry_date" type="date" value="{{ default_date }}" required>
             </div>
-            <button type="submit" class="btn">Save Income</button>
+            <button type="submit" class="btn btn-accent">Save Income</button>
         </form>
     </div>
 
-    <div class="panel">
-        <h3>Add Expense</h3>
+    <div class="surface-card">
+        <div class="surface-head" style="margin-bottom:14px;">
+            <h3 class="surface-title" style="font-size:18px;">Add Expense</h3>
+        </div>
         <form method="post" action="{{ url_for('add_expense') }}">
             <div class="form-row">
                 <label for="exp-cat">Category</label>
-                <select id="exp-cat" name="category" required>
+                <select id="exp-cat" name="category" class="field-input" required>
                     {% for cat in categories %}
                         <option value="{{ cat }}">{{ cat }}</option>
                     {% endfor %}
@@ -66,73 +70,83 @@
             <button type="submit" class="btn">Save Expense</button>
         </form>
     </div>
-</div>
+</section>
 
-<div class="section-block">
-    <h3 class="section-title">Recorded Incomes ({{ incomes|length }})</h3>
+<section class="surface-card">
+    <div class="surface-head">
+        <h3 class="surface-title" style="font-size:18px;">Recorded Incomes ({{ incomes|length }})</h3>
+    </div>
     {% if incomes %}
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Month</th>
-                <th>Source</th>
-                <th class="num">Amount (Rs.)</th>
-                <th class="no-print">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for inc in incomes %}
-            <tr>
-                <td>{{ inc.entry_date }}</td>
-                <td>{{ inc.month }}</td>
-                <td>{{ inc.source }}</td>
-                <td class="num">{{ "%.2f"|format(inc.amount) }}</td>
-                <td class="no-print">
-                    <form method="post" action="{{ url_for('delete_income', income_id=inc.id) }}" class="inline-form">
-                        <button type="submit" class="btn btn-outline btn-small">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-scroll">
+        <table class="fleet-table">
+            <thead>
+                <tr>
+                    <th>Source / Month</th>
+                    <th>Date</th>
+                    <th class="num">Amount (Rs.)</th>
+                    <th class="no-print" style="text-align:right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inc in incomes %}
+                <tr>
+                    <td>
+                        <div class="row-title">{{ inc.source }}</div>
+                        <div class="row-sub">{{ inc.month }}</div>
+                    </td>
+                    <td class="tabular">{{ inc.entry_date }}</td>
+                    <td class="num tabular">Rs. {{ "%.2f"|format(inc.amount) }}</td>
+                    <td class="no-print" style="text-align:right;">
+                        <form method="post" action="{{ url_for('delete_income', income_id=inc.id) }}" class="inline-form">
+                            <button type="submit" class="btn btn-soft btn-small">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
         <p class="muted">No income records found.</p>
     {% endif %}
-</div>
+</section>
 
-<div class="section-block">
-    <h3 class="section-title">Recorded Expenses ({{ expenses|length }})</h3>
+<section class="surface-card">
+    <div class="surface-head">
+        <h3 class="surface-title" style="font-size:18px;">Recorded Expenses ({{ expenses|length }})</h3>
+    </div>
     {% if expenses %}
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Description</th>
-                <th class="num">Amount (Rs.)</th>
-                <th class="no-print">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for exp in expenses %}
-            <tr>
-                <td>{{ exp.entry_date }}</td>
-                <td>{{ exp.category }}</td>
-                <td>{{ exp.description }}</td>
-                <td class="num">{{ "%.2f"|format(exp.amount) }}</td>
-                <td class="no-print">
-                    <form method="post" action="{{ url_for('delete_expense', expense_id=exp.id) }}" class="inline-form">
-                        <button type="submit" class="btn btn-outline btn-small">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-scroll">
+        <table class="fleet-table">
+            <thead>
+                <tr>
+                    <th>Description / Date</th>
+                    <th>Category</th>
+                    <th class="num">Amount (Rs.)</th>
+                    <th class="no-print" style="text-align:right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exp in expenses %}
+                <tr>
+                    <td>
+                        <div class="row-title">{{ exp.description }}</div>
+                        <div class="row-sub">{{ exp.entry_date }}</div>
+                    </td>
+                    <td>{{ exp.category }}</td>
+                    <td class="num tabular">Rs. {{ "%.2f"|format(exp.amount) }}</td>
+                    <td class="no-print" style="text-align:right;">
+                        <form method="post" action="{{ url_for('delete_expense', expense_id=exp.id) }}" class="inline-form">
+                            <button type="submit" class="btn btn-soft btn-small">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
         <p class="muted">No expense records found.</p>
     {% endif %}
-</div>
+</section>
 {% endblock %}

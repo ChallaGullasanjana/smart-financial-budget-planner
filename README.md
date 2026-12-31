@@ -1,6 +1,6 @@
 # Smart Financial Literacy and Budget Planner for Public
 
-A minimalist black-and-white personal finance and financial literacy web application built with **Python Flask**, **SQLite**, **HTML/CSS**, and **Vanilla JavaScript**.
+A personal finance and financial literacy web application built with **Python Flask**, **SQLite**, **HTML/CSS**, and **Vanilla JavaScript**.
 
 Developed for the VTU Bachelor of Engineering (CS&E) project at **Jain Institute of Technology, Davangere**.
 
@@ -17,7 +17,7 @@ Developed for the VTU Bachelor of Engineering (CS&E) project at **Jain Institute
 - `app.py` - Flask routes, request handling, and session management
 - `budget_planner.py` - `BudgetValidationError`, `BudgetDatabase`, and `BudgetPlannerService`
 - `templates/` - Minimalist HTML templates (`base.html`, `dashboard.html`, `transactions.html`, `budgets.html`, `literacy.html`, `about.html`, `auth.html`)
-- `static/` - `style.css` (monochrome styling) and `app.js` (Canvas charts + 50/30/20 calculator)
+- `static/` - `style.css` and `app.js` (Canvas charts, live filtering, and 50/30/20 calculator)
 - `test_app.py` - Automated `unittest` suite covering core logic and web routes
 - `render.yaml` / `Procfile` - Render deployment configuration
 

@@ -2,176 +2,207 @@
 {% block title %}Dashboard | Smart Financial Budget Planner{% endblock %}
 
 {% block content %}
-<div class="page-head">
-    <div>
-        <h2>Monthly Financial Summary ({{ selected_month }})</h2>
-        <p>Compare planned category limits against actual expenses and monitor monthly savings.</p>
-    </div>
-    <div class="toolbar">
-        <form method="get" action="{{ url_for('dashboard') }}" class="inline-form">
-            <label for="month-select" style="margin:0;">Month:</label>
-            <select id="month-select" name="month" class="inline-select" onchange="this.form.submit()">
-                {% for m in months %}
-                    <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m }}</option>
-                {% endfor %}
-            </select>
-        </form>
-        <a href="{{ url_for('export_csv', month=selected_month) }}" class="btn btn-outline">Export CSV</a>
-        <button type="button" class="btn btn-outline" onclick="window.print()">Print Report</button>
-    </div>
-</div>
+<section class="hero-grid">
+    <div class="hero-card hero-card-magenta">
+        <div class="hero-card-top">
+            <div>
+                <p class="hero-label">Monthly Expenses ({{ selected_month }})</p>
+                <div class="kpi-row">
+                    <span class="kpi-value">Rs. {{ "%.2f"|format(summary.total_expenses) }}</span>
+                    <span class="glass-chip">
+                        Income Rs. {{ "%.2f"|format(summary.total_income) }} &#8599;
+                    </span>
+                </div>
+            </div>
+            <div class="hero-actions no-print">
+                <form method="get" action="{{ url_for('dashboard') }}" class="glass-chip" style="margin:0;">
+                    <select id="month-select" name="month" aria-label="Billing month" onchange="this.form.submit()">
+                        {% for m in months %}
+                            <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                <a href="{{ url_for('export_csv', month=selected_month) }}" class="glass-chip">Export CSV</a>
+                <button type="button" class="glass-chip" style="cursor:pointer;" onclick="window.print()">Print</button>
+            </div>
+        </div>
 
-<div class="stats-grid">
-    <div class="stat-box">
-        <div class="stat-label">Total Monthly Income</div>
-        <div class="stat-value">Rs. {{ "%.2f"|format(summary.total_income) }}</div>
-        <div class="stat-note">Recorded inflows</div>
+        <div class="hero-chart-wrap">
+            <canvas id="categoryChart" width="620" height="215"></canvas>
+        </div>
+
+        <div class="hero-legend">
+            <span><span class="legend-dot" style="background:rgba(255,255,255,0.95);"></span>Actual Spent</span>
+            <span><span class="legend-dot" style="background:transparent; border:1.5px solid rgba(255,255,255,0.65);"></span>Planned Limit</span>
+            <span><span class="legend-dot" style="background:#FFFFFF; box-shadow:0 0 0 2px rgba(255,255,255,0.35);"></span>Over Budget</span>
+        </div>
     </div>
-    <div class="stat-box">
-        <div class="stat-label">Total Planned Budget</div>
-        <div class="stat-value">Rs. {{ "%.2f"|format(summary.total_planned_budget) }}</div>
-        <div class="stat-note">Sum of category limits</div>
+
+    <div class="hero-card hero-card-dark">
+        <div>
+            <p class="hero-label">Remaining Balance</p>
+            <div class="kpi-value">Rs. {{ "%.2f"|format(summary.remaining_balance) }}</div>
+            <p class="hero-label" style="margin-top:8px; font-size:12.5px; color:rgba(255,255,255,0.72);">
+                Planned Rs. {{ "%.2f"|format(summary.total_planned_budget) }} &middot; Savings Rate {{ "%.2f"|format(summary.savings_rate_pct) }}%
+            </p>
+        </div>
+        <div class="hero-chart-wrap">
+            <canvas id="splitChart" width="340" height="155"></canvas>
+        </div>
     </div>
-    <div class="stat-box">
-        <div class="stat-label">Total Actual Expenses</div>
-        <div class="stat-value">Rs. {{ "%.2f"|format(summary.total_expenses) }}</div>
-        <div class="stat-note">Categorized spending</div>
+</section>
+
+<section class="mini-metrics">
+    <div class="mini-card">
+        <div class="mini-card-label">Total Monthly Income</div>
+        <div class="mini-card-val tabular">Rs. {{ "%.2f"|format(summary.total_income) }}</div>
+        <div class="mini-card-sub">Recorded inflows</div>
     </div>
-    <div class="stat-box">
-        <div class="stat-label">Remaining Balance</div>
-        <div class="stat-value">Rs. {{ "%.2f"|format(summary.remaining_balance) }}</div>
-        <div class="stat-note">Savings Rate: {{ "%.2f"|format(summary.savings_rate_pct) }}%</div>
+    <div class="mini-card">
+        <div class="mini-card-label">Total Planned Budget</div>
+        <div class="mini-card-val tabular">Rs. {{ "%.2f"|format(summary.total_planned_budget) }}</div>
+        <div class="mini-card-sub">8 category caps</div>
     </div>
-</div>
+    <div class="mini-card">
+        <div class="mini-card-label">Total Actual Expenses</div>
+        <div class="mini-card-val tabular">Rs. {{ "%.2f"|format(summary.total_expenses) }}</div>
+        <div class="mini-card-sub">Categorized spending</div>
+    </div>
+    <div class="mini-card">
+        <div class="mini-card-label">Remaining Balance</div>
+        <div class="mini-card-val tabular">Rs. {{ "%.2f"|format(summary.remaining_balance) }}</div>
+        <div class="mini-card-sub">Savings Rate: {{ "%.2f"|format(summary.savings_rate_pct) }}%</div>
+    </div>
+</section>
 
 {% if summary.alerts %}
-<div class="alert-strip">
-    <strong>Budget Threshold Alerts</strong>
-    <ul>
+<section class="alerts-pill-strip">
+    <strong style="font-size:13px; font-weight:600;">Threshold Alerts</strong>
+    <div class="alerts-inline-list">
         {% for alert in summary.alerts %}
-            <li><strong>[{{ alert.status }}]</strong> {{ alert.message }}</li>
+            <span class="alert-badge-pill">
+                <span class="dot {% if alert.status == 'OVER BUDGET' %}dot-over{% elif alert.status == 'AT LIMIT' %}dot-at{% else %}dot-near{% endif %}"></span>
+                <span><strong>{{ alert.status }}:</strong> {{ alert.message }}</span>
+            </span>
         {% endfor %}
-    </ul>
-</div>
+    </div>
+</section>
 {% endif %}
 
-<div class="two-col">
-    <div class="panel">
-        <h3>Planned Budget vs. Actual Spent ({{ selected_month }})</h3>
-        <div class="chart-wrap">
-            <canvas id="categoryChart" width="460" height="240"></canvas>
+<section class="surface-card">
+    {% set alert_count = summary.alerts|length %}
+    {% set within_count = (summary.categories|length) - alert_count %}
+    <div class="surface-head">
+        <div>
+            <h2 class="surface-title">Category Breakdown</h2>
+            <p class="surface-sub">Monthly planned vs. actual spending for {{ selected_month }}</p>
         </div>
-        <div class="chart-legend">
-            <span><span class="legend-swatch swatch-outline"></span>Planned Limit</span>
-            <span><span class="legend-swatch swatch-mid"></span>Actual Spent</span>
-            <span><span class="legend-swatch swatch-dark"></span>Over Budget</span>
-        </div>
-    </div>
-    <div class="panel">
-        <h3>Income vs. Savings Split ({{ selected_month }})</h3>
-        <div class="chart-wrap">
-            <canvas id="splitChart" width="420" height="240"></canvas>
-        </div>
-        <div class="chart-legend">
-            <span><span class="legend-swatch swatch-dark"></span>Total Expenses</span>
-            <span><span class="legend-swatch swatch-outline"></span>Remaining Balance</span>
+        <div class="seg-tabs no-print">
+            <button type="button" class="seg-tab active" data-filter-group="all">All Categories <span>{{ summary.categories|length }}</span></button>
+            <button type="button" class="seg-tab" data-filter-group="alert">Alerts <span>{{ alert_count }}</span></button>
+            <button type="button" class="seg-tab" data-filter-group="within">Within Budget <span>{{ within_count }}</span></button>
         </div>
     </div>
-</div>
 
-<div class="section-block">
-    <h3 class="section-title">Category-Wise Budget Breakdown</h3>
     {% if summary.categories %}
-    <table>
-        <thead>
-            <tr>
-                <th>Category</th>
-                <th class="num">Planned (Rs.)</th>
-                <th class="num">Spent (Rs.)</th>
-                <th class="num">Variance (Rs.)</th>
-                <th class="num">Utilization</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in summary.categories %}
-            <tr>
-                <td>{{ row.category }}</td>
-                <td class="num">{{ "%.2f"|format(row.planned) }}</td>
-                <td class="num">{{ "%.2f"|format(row.spent) }}</td>
-                <td class="num">{{ "%.2f"|format(row.variance) }}</td>
-                <td class="num">{% if row.planned > 0 %}{{ "%.1f"|format(row.utilization_pct) }}%{% else %}-{% endif %}</td>
-                <td>
-                    {% if row.status == "OVER BUDGET" %}
-                        <span class="status-tag status-over">{{ row.status }}</span>
-                    {% elif row.status == "AT LIMIT" %}
-                        <span class="status-tag status-at">{{ row.status }}</span>
-                    {% elif row.status == "NEAR LIMIT" %}
-                        <span class="status-tag status-near">{{ row.status }}</span>
-                    {% else %}
-                        <span class="status-tag status-within">{{ row.status }}</span>
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-        <p class="muted">No budgets or expenses recorded for {{ selected_month }}. Use <a href="{{ url_for('transactions') }}">Income &amp; Expenses</a> or <a href="{{ url_for('budgets') }}">Budgets &amp; Goals</a> to add entries.</p>
-    {% endif %}
-</div>
-
-<div class="two-col">
-    <div class="panel">
-        <h3>Recent Expenses ({{ selected_month }})</h3>
-        {% if recent_expenses %}
-        <table>
+    <div class="table-scroll">
+        <table class="fleet-table">
             <thead>
                 <tr>
-                    <th>Date</th>
                     <th>Category</th>
-                    <th>Description</th>
-                    <th class="num">Amount</th>
+                    <th class="num">Planned (Rs.)</th>
+                    <th class="num">Spent (Rs.)</th>
+                    <th class="num">Variance (Rs.)</th>
+                    <th class="num">Utilization</th>
+                    <th>Budget Status</th>
                 </tr>
             </thead>
             <tbody>
-                {% for exp in recent_expenses %}
-                <tr>
-                    <td>{{ exp.entry_date }}</td>
-                    <td>{{ exp.category }}</td>
-                    <td>{{ exp.description }}</td>
-                    <td class="num">Rs. {{ "%.2f"|format(exp.amount) }}</td>
+                {% for row in summary.categories %}
+                {% set is_alert = row.status in ['OVER BUDGET', 'AT LIMIT', 'NEAR LIMIT'] %}
+                <tr data-status-group="{% if is_alert %}alert{% else %}within{% endif %}">
+                    <td>
+                        <div class="row-title">{{ row.category }}</div>
+                        <div class="row-sub">{{ selected_month }}</div>
+                    </td>
+                    <td class="num tabular">{{ "%.2f"|format(row.planned) }}</td>
+                    <td class="num tabular">{{ "%.2f"|format(row.spent) }}</td>
+                    <td class="num tabular">{{ "%.2f"|format(row.variance) }}</td>
+                    <td class="num tabular">{% if row.planned > 0 %}{{ "%.1f"|format(row.utilization_pct) }}%{% else %}-{% endif %}</td>
+                    <td>
+                        <span class="status-dot-label">
+                            <span class="dot {% if row.status == 'OVER BUDGET' %}dot-over{% elif row.status == 'AT LIMIT' %}dot-at{% elif row.status == 'NEAR LIMIT' %}dot-near{% else %}dot-within{% endif %}"></span>
+                            <span>{{ row.status }}</span>
+                        </span>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+    {% else %}
+        <p class="muted">No budgets or expenses recorded for {{ selected_month }}. Use <a href="{{ url_for('transactions') }}" style="text-decoration:underline;">Income &amp; Expenses</a> or <a href="{{ url_for('budgets') }}" style="text-decoration:underline;">Budgets &amp; Goals</a> to add entries.</p>
+    {% endif %}
+</section>
+
+<section class="two-col">
+    <div class="surface-card">
+        <div class="surface-head" style="margin-bottom:10px;">
+            <h3 class="surface-title" style="font-size:18px;">Recent Expenses</h3>
+            <a href="{{ url_for('transactions') }}" class="btn btn-soft btn-small">Manage</a>
+        </div>
+        {% if recent_expenses %}
+        <div class="table-scroll">
+            <table class="fleet-table">
+                <thead>
+                    <tr>
+                        <th>Description / Date</th>
+                        <th>Category</th>
+                        <th class="num">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exp in recent_expenses %}
+                    <tr>
+                        <td>
+                            <div class="row-title">{{ exp.description }}</div>
+                            <div class="row-sub">{{ exp.entry_date }}</div>
+                        </td>
+                        <td>{{ exp.category }}</td>
+                        <td class="num tabular">Rs. {{ "%.2f"|format(exp.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% else %}
             <p class="muted">No expenses logged for this month yet.</p>
         {% endif %}
-        <p style="margin-top:10px;"><a href="{{ url_for('transactions') }}">Manage all income &amp; expenses &rarr;</a></p>
     </div>
 
-    <div class="panel">
-        <h3>Savings Goals</h3>
+    <div class="surface-card">
+        <div class="surface-head" style="margin-bottom:10px;">
+            <h3 class="surface-title" style="font-size:18px;">Savings Goals</h3>
+            <a href="{{ url_for('budgets') }}" class="btn btn-soft btn-small">Configure</a>
+        </div>
         {% if goals %}
             {% for goal in goals %}
-            <div style="margin-bottom: 14px;">
-                <div style="display:flex; justify-content:space-between; gap:10px; align-items:baseline; font-size:14px;">
-                    <strong>{{ goal.title }}</strong>
-                    <span class="num">Rs. {{ "%.0f"|format(goal.saved_amount) }} / Rs. {{ "%.0f"|format(goal.target_amount) }}</span>
+            <div class="tip-card" style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; gap:10px; align-items:baseline;">
+                    <strong style="font-size:13.5px;">{{ goal.title }}</strong>
+                    <span class="tabular" style="font-size:13px; font-weight:500;">Rs. {{ "%.0f"|format(goal.saved_amount) }} / Rs. {{ "%.0f"|format(goal.target_amount) }}</span>
                 </div>
                 <div class="progress-track">
                     <div class="progress-fill" style="width: {{ goal.progress_pct }}%;"></div>
                 </div>
-                <div class="muted">{{ "%.1f"|format(goal.progress_pct) }}% complete {% if goal.target_date %}&middot; Target: {{ goal.target_date }}{% endif %}</div>
+                <div class="muted" style="font-size:12px;">{{ "%.1f"|format(goal.progress_pct) }}% complete{% if goal.target_date %} &middot; Target: {{ goal.target_date }}{% endif %}</div>
             </div>
             {% endfor %}
         {% else %}
             <p class="muted">No savings goals created yet.</p>
         {% endif %}
-        <p style="margin-top:10px;"><a href="{{ url_for('budgets') }}">Configure budgets &amp; savings goals &rarr;</a></p>
     </div>
-</div>
+</section>
 {% endblock %}
 
 {% block scripts %}
